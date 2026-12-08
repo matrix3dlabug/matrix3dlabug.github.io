@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track your order | Matrix 3D Lab UG</title>
+<meta name="description" content="Follow your 3D printing order with Matrix 3D Lab UG, Kampala.">
+<meta name="theme-color" content="#0F766E">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23134E4A'/%3E%3Cg transform='translate(50 47) scale(.92) translate(-50 -50)'%3E%3Cpath d='M26 72V30L50 57L74 30V72' fill='none' stroke='white' stroke-width='9.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M43.5 25h13v5l-4 6.5h-5l-4-6.5z' fill='%235EEAD4'/%3E%3Cpath d='M30 83H70' stroke='%235EEAD4' stroke-width='3.5' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --teal: #0F766E; --teal-dark: #134E4A; --teal-soft: #E6F4F1;
+    --ink: #0F1A1A; --muted: #5B6B6B; --line: #DDE6E5; --bg: #F4F7F7; --card: #fff;
+    --green: #15803D; --amber: #B45309; --purple: #7C3AED; --radius: 18px; --img: #E9EFEE;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.45; }
+  header { background: linear-gradient(135deg, #14B8A6, var(--teal) 55%, var(--teal-dark));
+           color: #fff; padding: 28px 20px 64px; }
+  header .wrap, main { max-width: 1080px; margin: 0 auto; }
+  .brand { font-weight: 700; letter-spacing: .12em; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .brand .mark { width: 34px; height: 38px; flex: none; }
+  .brand span { opacity: .85; }
+  h1 { margin: 6px 0 4px; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; }
+  header p { margin: 0; opacity: .9; }
+  header a { color: #fff; }
+  main { margin-top: -44px; padding: 0 14px 40px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
+          padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip[aria-pressed=true] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  h2 { font-size: 19px; margin: 22px 4px 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .p { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+       display: flex; flex-direction: column; }
+  .p .img { aspect-ratio: 1 / 1; background: var(--img); display: grid; place-items: center; color: var(--muted); }
+  .p .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .p .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .p .name { font-weight: 700; }
+  .p .desc { color: var(--muted); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .p .price { font-weight: 800; color: var(--teal); font-size: 17px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; width: fit-content; }
+  .tag.in { background: #DCFCE7; color: var(--green); }
+  .tag.out { background: #FEF3C7; color: var(--amber); }
+  .tag.soon { background: #EDE9FE; color: var(--purple); }
+  .p a.btn { margin-top: auto; text-align: center; padding: 11px; border-radius: 12px; background: #25D366;
+             color: #fff; font-weight: 700; text-decoration: none; }
+  .p a.btn.alt { background: var(--teal); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .muted { color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 40px; }
+  footer a { color: var(--teal); }
+  .hidden { display: none !important; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --teal: #14B8A6; --teal-dark: #0B3B37; --teal-soft: #0F2A28;
+      --ink: #E6EEEE; --muted: #93A5A5; --line: #253534; --bg: #0B1414; --card: #121D1D; --img: #0E1818;
+      --green: #4ADE80; --amber: #FBBF24; --purple: #C4B5FD;
+    }
+    header { background: linear-gradient(135deg, #0F766E, #134E4A 55%, #0B2E2B); }
+    .tag.in { background: #12301F; } .tag.out { background: #33270B; } .tag.soon { background: #261D40; }
+    .chip[aria-pressed=true], .p a.btn.alt { color: #04201D; }
+  }
+  main { max-width: 640px; }
+  header .wrap { max-width: 640px; }
+  form { display: grid; gap: 12px; }
+  label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
+  input { font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+          background: var(--card); color: var(--ink); }
+  button.main, a.main { font: inherit; font-weight: 700; padding: 13px; border-radius: 12px; border: 0;
+          background: var(--teal); color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+  a.main.wa { background: #25D366; }
+  .card + .card { margin-top: 12px; }
+  .ref { font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; }
+  .title { font-size: 21px; font-weight: 800; margin: 2px 0 10px; }
+  .big { font-size: 17px; font-weight: 700; }
+  .steps { list-style: none; padding: 0; margin: 14px 0 4px; display: grid; gap: 0; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; padding-bottom: 14px; position: relative; color: var(--muted); }
+  .steps li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line);
+                      background: var(--card); margin: 3px 0 0 4px; z-index: 1; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 10.5px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
+  .steps li.done { color: var(--ink); }
+  .steps li.done::before { background: var(--teal); border-color: var(--teal); }
+  .steps li.done:not(:last-child)::after { background: var(--teal); }
+  .steps li.now { color: var(--ink); font-weight: 700; }
+  .steps li.now::before { border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
+  .rows { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .rows .total { font-weight: 800; }
+  .owed { color: var(--amber); font-weight: 800; }
+  .paid { color: var(--green); font-weight: 800; }
+  .pay { display: grid; gap: 10px; }
+  .pay .net { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .pay .code { font-size: 22px; font-weight: 800; letter-spacing: .06em; }
+  .pay .code.text { font-size: 16px; letter-spacing: 0; }
+  .pay a { color: var(--teal); }
+  ul.items { margin: 6px 0 0; padding-left: 18px; }
+  .err { color: #B91C1C; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .err { color: #F87171; } button.main, a.main:not(.wa) { color: #04201D; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="18 16 64 72" aria-hidden="true">
+        <path d="M26 72V30L50 57L74 30V72" fill="none" stroke="#fff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M43.5 25h13v5l-4 6.5h-5l-4-6.5z" fill="#5EEAD4"/>
+        <path d="M48.6 39.5h2.8l-1.4 3.2z" fill="#5EEAD4"/>
+        <path d="M30 83H70" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <span>MATRIX 3D LAB UG &middot; KAMPALA</span>
+    </div>
+    <h1>Track your order</h1>
+    <p>See where your print is, when it will be ready and what is left to pay.</p>
+  </div>
+</header>
+
+<main>
+  <div class="card hidden" id="loading">Looking up your order&hellip;</div>
+  <div class="card hidden" id="problem"><b id="problemWhy"></b>
+    <p class="muted">Message us on WhatsApp and we will tell you how your order is doing.</p></div>
+
+  <form class="card hidden" id="find" autocomplete="on">
+    <div class="big">Find your order</div>
+    <label>Order number
+      <input id="ref" name="ref" placeholder="MX-0123" required autocapitalize="characters" inputmode="text"></label>
+    <label>Your phone number
+      <input id="phone" name="tel" type="tel" placeholder="0772 123456" required autocomplete="tel"></label>
+    <p class="muted" style="margin:0">Use the phone number you gave us when you ordered. The order number is on your quote, invoice or receipt.</p>
+    <p class="err hidden" id="findErr"></p>
+    <button class="main" type="submit" id="findBtn">Show my order</button>
+  </form>
+
+  <div id="order" class="hidden">
+    <section class="card">
+      <div class="ref" id="oRef"></div>
+      <div class="title" id="oTitle"></div>
+      <div class="big" id="oHeadline"></div>
+      <div class="muted" id="oSub"></div>
+      <ol class="steps" id="oSteps"></ol>
+      <div id="oItemsWrap" class="hidden"><b>What we are making</b><ul class="items" id="oItems"></ul></div>
+    </section>
+    <section class="card">
+      <div class="big" style="margin-bottom:8px">Payment</div>
+      <div class="rows" id="oMoney"></div>
+      <p class="muted hidden" id="oRate" style="margin:8px 0 0"></p>
+    </section>
+    <section class="card hidden" id="paySec">
+      <div class="big" style="margin-bottom:8px">How to pay the balance</div>
+      <div class="pay" id="pay"></div>
+      <p class="muted" style="margin:10px 0 0">Use your order number <b id="payRef"></b> as the reason, then send us the message on WhatsApp.</p>
+    </section>
+    <div class="card">
+      <a class="main wa" id="ask" target="_blank" rel="noopener">Ask about this order on WhatsApp</a>
+      <p class="muted" style="margin:10px 0 0;text-align:center"><a href="#" id="other">Track another order</a></p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Matrix 3D Lab UG &middot; Kampala &middot; Mon&ndash;Sat 9am&ndash;5pm<br>
+  <a href="https://wa.me/256792308649" target="_blank" rel="noopener">WhatsApp +256 792 308649</a> &middot;
+  <a href="mailto:matrixdlabs@gmail.com">matrixdlabs@gmail.com</a>
+</footer>
+
+<script src="supabase.js?v=2.119.0"></script>
+<script src="config.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+const SHOP_WHATSAPP = '256792308649';
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+
+function fail(why) {
+  show('loading', false); show('find', false); show('order', false);
+  show('problem', true);
+  $('problemWhy').textContent = why;
+}
+if (!window.supabase || !window.supabase.createClient) { fail('This browser could not load the page.'); return; }
+
+// Same connection as the quote page: ?c=M1:... link, config.js, or saved.
+function readConfig() {
+  const code = (new URLSearchParams(location.search).get('c') || '').trim();
+  if (code.startsWith('M1:')) {
+    try {
+      const b64 = code.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64 + '='.repeat((4 - b64.length % 4) % 4);
+      const j = JSON.parse(decodeURIComponent(escape(atob(pad))));
+      const cfg = { url: j.u, key: j.k };
+      try { localStorage.setItem('m1cfg', JSON.stringify(cfg)); } catch (_) {}
+      return cfg;
+    } catch (_) {}
+  }
+  if (window.MATRIX_ONE && window.MATRIX_ONE.url) return window.MATRIX_ONE;
+  try { const s = localStorage.getItem('m1cfg'); if (s) return JSON.parse(s); } catch (_) {}
+  return null;
+}
+const cfg = readConfig();
+if (!cfg) { fail('This tracking page is not connected yet.'); return; }
+const db = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;   // never innerHTML for order data
+  return e;
+}
+
+// Amounts are kept in shillings; jobs quoted in another currency show it.
+let cur = null;
+function money(ugx) {
+  const n = Number(ugx || 0);
+  if (cur && cur.code && cur.code !== 'UGX' && Number(cur.rate) > 0) {
+    return cur.code + ' ' + (n / Number(cur.rate)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  return 'UGX ' + Math.round(n).toLocaleString('en-US');
+}
+function when(ms) {
+  const d = new Date(Number(ms));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const day = new Date(d); day.setHours(0, 0, 0, 0);
+  const diff = Math.round((day - today) / 86400000);
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (diff === 0) return 'today around ' + time;
+  if (diff === 1) return 'tomorrow around ' + time;
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }) + ' around ' + time;
+}
+const dayOnly = (ms) => new Date(Number(ms)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+
+const STEPS = [
+  ['quoted', 'Quote sent', 'Confirm and pay the deposit to start.'],
+  ['paid', 'Confirmed: in the print queue', 'Waiting for its turn on a printer.'],
+  ['printing', 'Printing', 'Your parts are on the printer now.'],
+  ['postProcessing', 'Finishing', 'Removing supports, cleaning and checking.'],
+  ['ready', 'Ready', 'Ready for collection or delivery.'],
+  ['delivered', 'Collected / delivered', 'Thank you for your order!'],
+];
+
+function render(o) {
+  cur = o.currency || null;
+  const ref = 'MX-' + o.number;
+  $('oRef').textContent = ref;
+  $('oTitle').textContent = (o.name ? 'Hello ' + o.name + ': ' : '') + o.title;
+  const idx = STEPS.findIndex((s) => s[0] === o.status);
+  let headline = '', sub = '';
+  if (o.status === 'cancelled') {
+    headline = 'This order was cancelled.';
+    sub = 'Message us if this is not what you expected.';
+  } else if (idx >= 0) {
+    headline = STEPS[idx][1];
+    sub = STEPS[idx][2];
+  }
+  if (o.ready_at && ['paid', 'printing', 'postProcessing'].includes(o.status)) {
+    headline += ' \u00b7 ready ' + when(o.ready_at);
+    sub += ' The time is our best estimate from the print queue and can move a little.';
+  } else if (o.due_date && ['quoted', 'paid', 'printing', 'postProcessing'].includes(o.status)) {
+    sub += ' Ready by ' + dayOnly(o.due_date) + '.';
+  }
+  $('oHeadline').textContent = headline;
+  $('oSub').textContent = sub;
+
+  const steps = $('oSteps');
+  steps.replaceChildren();
+  if (o.status !== 'cancelled') {
+    STEPS.forEach((s, i) => {
+      const li = el('li', i < idx ? 'done' : i === idx ? 'now done' : '', null);
+      li.appendChild(el('span', null, s[1]));
+      steps.appendChild(li);
+    });
+  }
+  const items = o.items || [];
+  $('oItems').replaceChildren(...items.map((i) => el('li', null, i.name + (i.quantity > 1 ? ' \u00d7 ' + i.quantity : ''))));
+  show('oItemsWrap', items.length > 0);
+
+  const m = $('oMoney');
+  m.replaceChildren(
+    el('span', null, 'Order total'), el('span', 'total', money(o.total)),
+    el('span', null, 'Paid so far'), el('span', null, money(o.paid)),
+    el('span', null, 'Balance'), el('span', o.balance > 0 ? 'owed' : 'paid', o.balance > 0 ? money(o.balance) : 'Paid in full'));
+  if (cur && cur.code && cur.code !== 'UGX' && Number(cur.rate) > 0) {
+    $('oRate').textContent = 'Shown in ' + cur.code + ' at UGX ' + Number(cur.rate).toLocaleString('en-US') +
+      ' per ' + cur.code + '. Balance in shillings: UGX ' + Math.round(o.balance).toLocaleString('en-US') + '.';
+    show('oRate', true);
+  } else show('oRate', false);
+
+  const pay = $('pay');
+  pay.replaceChildren();
+  const p = o.pay;
+  if (p && o.balance > 0 && o.status !== 'cancelled') {
+    const net = (name, code, merchant, ussd) => {
+      const d = el('div', 'net');
+      d.appendChild(el('div', null, name + (merchant ? ' (' + merchant + ')' : '')));
+      d.appendChild(el('div', ussd || /^[0-9 +]+$/.test(code) ? 'code' : 'code text', code));
+      if (ussd) {
+        const a = el('a', null, 'Dial ' + ussd + ', choose Pay, enter the merchant ID and UGX ' +
+          Math.round(o.balance).toLocaleString('en-US'));
+        a.href = 'tel:' + ussd.replace(/#/g, '%23');
+        d.appendChild(a);
+      }
+      return d;
+    };
+    if (p.mtnMerchantCode) pay.appendChild(net('MTN MoMo Pay', p.mtnMerchantCode, p.mtnMerchantName, '*165*3#'));
+    if (p.airtelMerchantCode) pay.appendChild(net('Airtel Money Pay', p.airtelMerchantCode, p.airtelMerchantName, '*185*9#'));
+    if (p.mtnNumber) pay.appendChild(net('MTN Mobile Money', p.mtnNumber, p.mtnName, null));
+    if (p.airtelNumber) pay.appendChild(net('Airtel Money', p.airtelNumber, p.airtelName, null));
+    if (p.bankDetails) pay.appendChild(net('Bank', p.bankDetails, null, null));
+  }
+  $('payRef').textContent = ref;
+  show('paySec', pay.children.length > 0);
+
+  const msg = 'Hello Matrix 3D Lab, I am asking about my order ' + ref + ' (' + o.title + ').';
+  $('ask').href = 'https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(msg);
+  show('loading', false); show('find', false); show('problem', false); show('order', true);
+}
+
+function friendly(error) {
+  const m = (error && error.message) || '';
+  if (/too many/i.test(m)) return 'Too many tries. Please wait a few minutes and try again.';
+  if (/function|does not exist|404/i.test(m)) return 'Order tracking is not switched on yet (run the v1.35 database update).';
+  return 'Could not reach us. Check your connection and try again.';
+}
+
+function setJob(uid) {
+  const q = new URLSearchParams(location.search);
+  if (uid) q.set('j', uid); else q.delete('j');
+  const s = q.toString();
+  history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+}
+
+function load(uid) {
+  show('find', false); show('loading', true);
+  db.rpc('public_job_status', { job: uid }).then(({ data, error }) => {
+    if (error) { fail(friendly(error)); return; }
+    if (!data) { show('loading', false); setJob(null); askForOrder('We could not find that order. Check the number and phone, or message us.'); return; }
+    render(data);
+  }, () => fail('Could not reach us. Check your connection and try again.'));
+}
+
+function askForOrder(err) {
+  show('order', false); show('loading', false); show('problem', false); show('find', true);
+  $('findErr').textContent = err || '';
+  show('findErr', !!err);
+}
+
+$('find').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ref = $('ref').value.trim();
+  const phone = $('phone').value.trim();
+  if (phone.replace(/\D/g, '').length < 9) { askForOrder('Enter your full phone number, e.g. 0772 123456.'); return; }
+  $('findBtn').disabled = true;
+  db.rpc('find_job', { job_ref: ref, phone: phone }).then(({ data, error }) => {
+    $('findBtn').disabled = false;
+    if (error) { askForOrder(friendly(error)); return; }
+    if (!data) { askForOrder('No order matches that number and phone. Check both, or message us on WhatsApp.'); return; }
+    setJob(data);
+    load(data);
+  }, () => { $('findBtn').disabled = false; askForOrder('Could not reach us. Check your connection and try again.'); });
+});
+$('other').addEventListener('click', (e) => { e.preventDefault(); setJob(null); $('ref').value = ''; askForOrder(); });
+
+const uid = (new URLSearchParams(location.search).get('j') || '').trim();
+if (/^[0-9a-f-]{36}$/i.test(uid)) load(uid); else askForOrder();
+})();
+</script>
+</body>
+</html>
